@@ -150,3 +150,11 @@ SELECT codigo, nombre FROM rol;
 En este repositorio, `main` representa la base estable, `develop` prepara la integración y `feature/auth-service` permite continuar el trabajo de Auth. Las tres ramas locales parten de la extracción del servicio desde el repositorio original. Para IE9, mostrar las ramas y los commits descriptivos con `git branch -a` y `git log --oneline`. Cuando se publique, indicar su URL real en el material de entrega.
 
 La evaluación solicita enlace(s) de GitHub y un video de **3 a 8 minutos**. En el video deben escucharse las voces de ambos estudiantes con audio claro; mostrar comandos y resultados ejecutados, las respuestas de Postman y la interacción real con H2. Entregar los enlaces en AVA y enviar copia al correo del docente según la pauta.
+
+## EP3 — Docker, Swarm y AWS Academy
+
+Construye la imagen desde la raíz con `docker build -t recetaya/auth:ep3 .`. El Dockerfile compila con Java 21 y ejecuta el JAR como usuario sin privilegios. El archivo docker-compose.yml define la aplicación y su base MySQL 8.4 privada, con almacenamiento persistente. Las réplicas de la aplicación comparten esa base.
+
+En el manager inicializa el clúster con `docker swarm init --advertise-addr IP_PRIVADA`. Obtén los comandos para sumar nodos con `docker swarm join-token manager` y `docker swarm join-token worker`. Etiqueta el nodo de datos con `docker node update --label-add bd_auth=si NODO`. Prepara los secretos y variables del entorno nube siguiendo la sección EP3 del README de [Inventario](https://github.com/DavidArayaR/RecetaYA-Inventario). El despliegue de Inventario aprovisiona primero la infraestructura compartida. El workflow de este servicio prueba, publica la imagen y ejecuta `docker stack deploy --with-registry-auth -c docker-compose.yml auth`. Verifica con `docker stack services auth`. Usa la URL de API Gateway en Postman.
+
+En Swarm, Connector/J se conecta a MySQL y Flyway ejecuta `src/main/resources/bd/mysql`. El arranque local habitual y las pruebas Maven siguen usando H2. La primera instalación de MySQL crea bases nuevas en `datos_mysql`; los datos existentes en H2 requieren una migración aparte.
